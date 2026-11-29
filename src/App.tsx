@@ -15,7 +15,9 @@ import {
   X,
   Menu,
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  TrendingUp,
+  Award
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
@@ -32,6 +34,9 @@ const ARTIST = {
   tracksCount: 3,
   totalPlays: "344,897",
   totalRuntime: "7:48",
+  longestTrack: "2:51",
+  shortestTrack: "2:25",
+  avgTrack: "2:36",
   bio: "25yrs / I love my fans !!!! / New music soon !!!!!",
   soundcloudUrl: "https://soundcloud.com/bfantamusic",
   avatarUrl: "https://i1.sndcdn.com/avatars-FjNGXddRXoEXmzeA-zdZMHQ-t500x500.jpg"
@@ -153,8 +158,8 @@ export default function App() {
       
       {/* Ambient background glow effects */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#FF5A1F]/10 rounded-full blur-[120px] pointer-events-none animate-pulse-glow" />
-      <div className="absolute top-[40%] right-10 w-[500px] h-[500px] bg-[#0A1428] rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-[400px] h-[400px] bg-[#FF5A1F]/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-[35%] right-10 w-[500px] h-[500px] bg-[#0A1428] rounded-full blur-[150px] pointer-events-none" />
+      <div className="absolute bottom-[20%] left-10 w-[400px] h-[400px] bg-[#FF5A1F]/5 rounded-full blur-[100px] pointer-events-none" />
 
       {/* STICKY HEADER */}
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#050914]/85 border-b border-[#0A1428] transition-all">
@@ -340,52 +345,35 @@ export default function App() {
 }
 
 // ==========================================
-// HOME PAGE (#/home) WITH VISIBLE CARDS BY DEFAULT
+// HOME PAGE (#/home)
 // ==========================================
 function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Optional subtle hero entrance that does not affect opacity of stats or cards
-      gsap.from(".hero-element", {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: "power3.out"
-      });
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
-
   const marqueePhrase = "BRYAN • POP • DANCE & EDM • NEW MUSIC SOON • NEW JERSEY, USA • 25 • ";
   const fullMarqueeText = marqueePhrase.repeat(4);
 
   return (
-    <div ref={heroRef} className="space-y-24 sm:space-y-32 pb-20">
+    <div className="space-y-24 sm:space-y-32 pb-20">
       
-      {/* SECTION 1: HERO */}
+      {/* 1. HERO */}
       <section className="relative pt-12 sm:pt-20 pb-16 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl mx-auto text-center space-y-6">
             
-            <div className="inline-block hero-element">
+            <div className="inline-block">
               <span className="px-3.5 py-1.5 rounded-full bg-[#0A1428] border border-[#FF5A1F]/30 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
                 NEW JERSEY, USA • 25 YEARS OLD • POP • DANCE & EDM
               </span>
             </div>
 
-            <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tighter text-white glow-text hero-element">
+            <h1 className="font-heading text-6xl sm:text-8xl lg:text-9xl font-extrabold tracking-tighter text-white glow-text">
               BRYAN
             </h1>
 
-            <p className="text-lg sm:text-xl text-[#CBD5E1] max-w-2xl mx-auto font-light leading-relaxed hero-element">
+            <p className="text-lg sm:text-2xl text-[#CBD5E1] max-w-2xl mx-auto font-light leading-relaxed">
               "{ARTIST.bio}"
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 hero-element">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <a
                 href={ARTIST.soundcloudUrl}
                 target="_blank"
@@ -409,8 +397,8 @@ function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* INFINITE CSS MARQUEE STRIP DIRECTLY BELOW HERO */}
-      <div className="marquee-container py-3 shadow-xl">
+      {/* 2. INFINITE CSS MARQUEE STRIP */}
+      <div className="marquee-container py-3.5 shadow-2xl">
         <div className="marquee-track">
           <span className="font-heading text-sm sm:text-base font-extrabold tracking-widest text-[#FF5A1F] uppercase px-4">
             {fullMarqueeText}
@@ -421,37 +409,170 @@ function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </div>
 
-      {/* SECTION 2: STATS (VISIBLE BY DEFAULT, NO GSAP FROM HIDING) */}
+      {/* 3. LATEST DROP SPOTLIGHT ("3AM WATCH OVER ME") */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {[
-            { label: 'Followers', value: ARTIST.followers, icon: Users },
-            { label: 'Total Plays', value: ARTIST.totalPlays, icon: Play },
-            { label: 'Released Tracks', value: `${ARTIST.tracksCount} Tracks (${ARTIST.totalRuntime})`, icon: MusicIcon }
-          ].map((stat, i) => {
-            const Icon = stat.icon;
-            return (
-              <div key={i} className="bg-[#0A1428]/60 backdrop-blur-md border border-[#FF5A1F]/20 rounded-2xl p-6 text-center hover:border-[#FF5A1F]/60 transition-all group">
-                <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-[#FF5A1F]/10 flex items-center justify-center text-[#FF5A1F] group-hover:scale-110 transition-transform">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white mb-1 group-hover:text-[#FFA043] transition-colors">
-                  {stat.value}
-                </div>
-                <div className="text-xs uppercase font-mono tracking-wider text-[#94A3B8]">
-                  {stat.label}
+        <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 glow-orange">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <div className="lg:col-span-5 aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-2xl bg-black">
+              <TrackCover src={TRACKS[2].cover} title={TRACKS[2].title} className="w-full h-full opacity-90" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-60" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                <span className="text-xs font-mono text-[#FFA043] uppercase bg-[#050914]/85 px-3 py-1 rounded-full">Latest Drop</span>
+                <span className="text-xs font-mono text-white bg-[#050914]/85 px-3 py-1 rounded-full">{TRACKS[2].duration}</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <span className="px-3 py-1 rounded-full bg-[#FF5A1F]/20 text-[#FFA043] text-xs font-mono uppercase tracking-widest">
+                  Released 13 Nov 2026 • Dance & EDM
+                </span>
+                <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-3">
+                  {TRACKS[2].title}
+                </h2>
+                <div className="flex flex-wrap gap-4 pt-3 text-sm font-mono text-[#94A3B8]">
+                  <span className="inline-flex items-center gap-1.5"><Play className="w-4 h-4 text-[#FF5A1F]" /> {TRACKS[2].plays} Plays</span>
+                  <span>•</span>
+                  <span>Duration: {TRACKS[2].duration}</span>
                 </div>
               </div>
-            );
-          })}
+
+              <div>
+                <a
+                  href={TRACKS[2].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all"
+                >
+                  <Radio className="w-4 h-4" />
+                  <span>Stream Latest Drop</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
         </div>
       </section>
 
-      {/* SECTION 3: FEATURED TRACKS (VISIBLE BY DEFAULT, NO GSAP FROM HIDING) */}
+      {/* 4. MOST PLAYED SPOTLIGHT ("Finally") */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 glow-orange">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <div className="lg:col-span-5 aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-2xl">
+              <TrackCover src={TRACKS[0].cover} title={TRACKS[0].title} className="w-full h-full" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-60" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                <span className="text-xs font-mono text-[#FFA043] uppercase bg-[#050914]/85 px-3 py-1 rounded-full">Most Played</span>
+                <span className="text-xs font-mono text-white bg-[#050914]/85 px-3 py-1 rounded-full">{TRACKS[0].duration}</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <span className="px-3 py-1 rounded-full bg-[#FF5A1F]/20 text-[#FFA043] text-xs font-mono uppercase tracking-widest">
+                  Released 25 Mar 2026 • Pop
+                </span>
+                <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white mt-3">
+                  {TRACKS[0].title}
+                </h2>
+                <div className="flex flex-wrap gap-4 pt-3 text-sm font-mono text-[#94A3B8]">
+                  <span className="inline-flex items-center gap-1.5"><Play className="w-4 h-4 text-[#FF5A1F]" /> {TRACKS[0].plays} Plays</span>
+                  <span>•</span>
+                  <span>Duration: {TRACKS[0].duration}</span>
+                </div>
+              </div>
+
+              <div>
+                <a
+                  href={TRACKS[0].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all"
+                >
+                  <Radio className="w-4 h-4" />
+                  <span>Stream Most Played</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* 5. BY THE NUMBERS STATS BAND */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8">
+          <h2 className="font-heading text-3xl font-extrabold text-white">By The Numbers</h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[
+            { label: 'Followers', value: ARTIST.followers },
+            { label: 'Total Plays', value: ARTIST.totalPlays },
+            { label: 'Tracks', value: ARTIST.tracksCount },
+            { label: 'Total Runtime', value: ARTIST.totalRuntime },
+            { label: 'Longest', value: ARTIST.longestTrack },
+            { label: 'Shortest', value: ARTIST.shortestTrack }
+          ].map((stat, i) => (
+            <div key={i} className="bg-[#0A1428]/80 border border-[#FF5A1F]/25 rounded-2xl p-5 text-center hover:border-[#FF5A1F]/60 transition-all">
+              <div className="font-heading text-xl sm:text-2xl font-extrabold text-white mb-1 text-[#FFA043]">
+                {stat.value}
+              </div>
+              <div className="text-[11px] uppercase font-mono tracking-wider text-[#94A3B8]">
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. THE STORY SO FAR (RELEASE TIMELINE) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Milestones</span>
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">The Story So Far</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {TRACKS.map((t, idx) => (
+            <div key={t.id} className="bg-[#0A1428]/70 border border-[#FF5A1F]/30 rounded-3xl p-6 space-y-4 hover:border-[#FF5A1F]/70 transition-all flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative">
+                  <TrackCover src={t.cover} title={t.title} className="w-full h-full" />
+                  <div className="absolute top-3 left-3 bg-[#050914]/85 px-3 py-1 rounded-full text-xs font-mono text-[#FFA043]">
+                    Milestone 0{idx + 1}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs font-mono text-[#FFA043]">
+                  <span>{t.genre}</span>
+                  <span>{t.date}</span>
+                </div>
+                <h3 className="font-heading text-2xl font-bold text-white">{t.title}</h3>
+                <p className="text-xs text-[#94A3B8] font-mono">
+                  Plays: {t.plays} • Duration: {t.duration}
+                </p>
+              </div>
+
+              <a
+                href={t.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-xl bg-[#050914] border border-[#FF5A1F]/40 text-white hover:bg-[#FF5A1F] hover:border-[#FF5A1F] transition-all text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+              >
+                <Radio className="w-4 h-4 text-[#FF5A1F]" />
+                <span>SoundCloud Release</span>
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. FEATURED TRACK CARDS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Releases</span>
+            <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Catalog</span>
             <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">Featured Music</h2>
           </div>
           <button 
@@ -515,7 +636,22 @@ function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* SECTION 4: GENRES */}
+      {/* 8. FAN LOVE QUOTE SECTION (EXACT: "5,587 followers on SoundCloud.") */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-r from-[#0A1428] to-[#050914] border border-[#FF5A1F]/40 rounded-3xl p-10 sm:p-16 text-center space-y-6 glow-orange">
+          <div className="w-16 h-16 mx-auto rounded-full bg-[#FF5A1F]/15 flex items-center justify-center text-[#FF5A1F]">
+            <Heart className="w-8 h-8 text-[#FF5A1F]" />
+          </div>
+          <blockquote className="font-heading text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
+            "I love my fans !!!!"
+          </blockquote>
+          <p className="text-[#94A3B8] text-base sm:text-lg">
+            5,587 followers on SoundCloud.
+          </p>
+        </div>
+      </section>
+
+      {/* 9. GENRES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-gradient-to-r from-[#0A1428] to-[#050914] border border-[#FF5A1F]/30 rounded-3xl p-8 sm:p-12 relative overflow-hidden glow-orange">
           <div className="max-w-2xl relative z-10 space-y-4">
@@ -544,7 +680,7 @@ function MusicPage() {
   return (
     <div className="space-y-24 sm:space-y-32 pb-20">
       
-      {/* SECTION 1: CATALOG HEADER */}
+      {/* 1. CATALOG HEADER */}
       <section className="pt-12 sm:pt-20 pb-8 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <h1 className="font-heading text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
@@ -556,76 +692,131 @@ function MusicPage() {
         </div>
       </section>
 
-      {/* SECTION 2: SPOTLIGHT CARD */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 glow-orange space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
-            <div className="lg:col-span-5 aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-2xl">
+      {/* 2. SPOTLIGHT PAIR */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white">Spotlight Releases</h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 glow-orange flex flex-col justify-between space-y-6">
+            <div className="aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-xl bg-black">
+              <TrackCover src={TRACKS[2].cover} title={TRACKS[2].title} className="w-full h-full opacity-90" />
+              <div className="absolute top-3 left-3 bg-[#050914]/85 px-3 py-1 rounded-full text-xs font-mono text-[#FFA043]">
+                Latest Drop
+              </div>
+            </div>
+            <div className="space-y-2">
+              <span className="text-xs font-mono text-[#FF5A1F] uppercase">{TRACKS[2].date} • {TRACKS[2].genre}</span>
+              <h3 className="font-heading text-2xl font-extrabold text-white">{TRACKS[2].title}</h3>
+              <p className="text-xs font-mono text-[#94A3B8]">{TRACKS[2].plays} Plays • {TRACKS[2].duration}</p>
+            </div>
+            <a
+              href={TRACKS[2].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2"
+            >
+              <Radio className="w-4 h-4" />
+              <span>Stream Latest Drop</span>
+            </a>
+          </div>
+
+          <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 glow-orange flex flex-col justify-between space-y-6">
+            <div className="aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-xl">
               <TrackCover src={TRACKS[0].cover} title={TRACKS[0].title} className="w-full h-full" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-60" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                <span className="text-xs font-mono text-[#FFA043] uppercase bg-[#050914]/85 px-3 py-1 rounded-full">Spotlight #1</span>
-                <span className="text-xs font-mono text-white bg-[#050914]/85 px-3 py-1 rounded-full">{TRACKS[0].duration}</span>
+              <div className="absolute top-3 left-3 bg-[#050914]/85 px-3 py-1 rounded-full text-xs font-mono text-[#FFA043]">
+                Most Played
               </div>
             </div>
-
-            <div className="lg:col-span-7 space-y-6">
-              <div>
-                <span className="text-xs font-mono text-[#FF5A1F] uppercase tracking-widest">Most Played Release</span>
-                <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">
-                  {TRACKS[0].title}
-                </h2>
-                <div className="flex flex-wrap gap-4 pt-3 text-xs font-mono text-[#94A3B8]">
-                  <span className="inline-flex items-center gap-1.5"><Play className="w-3.5 h-3.5 text-[#FF5A1F]" /> {TRACKS[0].plays} Plays</span>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {TRACKS[0].date}</span>
-                  <span>•</span>
-                  <span>Genre: {TRACKS[0].genre}</span>
-                  <span>•</span>
-                  <span>Duration: {TRACKS[0].duration}</span>
-                </div>
-              </div>
-
-              <div>
-                <a
-                  href={TRACKS[0].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all"
-                >
-                  <Radio className="w-4 h-4" />
-                  <span>Stream on SoundCloud</span>
-                </a>
-              </div>
+            <div className="space-y-2">
+              <span className="text-xs font-mono text-[#FF5A1F] uppercase">{TRACKS[0].date} • {TRACKS[0].genre}</span>
+              <h3 className="font-heading text-2xl font-extrabold text-white">{TRACKS[0].title}</h3>
+              <p className="text-xs font-mono text-[#94A3B8]">{TRACKS[0].plays} Plays • {TRACKS[0].duration}</p>
             </div>
-
+            <a
+              href={TRACKS[0].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2"
+            >
+              <Radio className="w-4 h-4" />
+              <span>Stream Most Played</span>
+            </a>
           </div>
 
-          <div className="pt-6 border-t border-[#FF5A1F]/20">
-            <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8] mb-3">
-              <span>AUDIO FREQUENCY SPECTRUM</span>
-              <span className="text-[#FFA043]">FINALLY • 2:51</span>
-            </div>
-            <div className="flex items-center gap-1.5 h-10 w-full overflow-hidden">
-              {Array.from({ length: 48 }).map((_, i) => {
-                const heights = [30, 60, 45, 80, 100, 70, 40, 90, 55, 85, 35, 65, 95, 50];
-                const h = heights[i % heights.length];
-                return (
-                  <motion.div
-                    key={i}
-                    animate={{ height: [`${h}%`, `${Math.max(15, h * 0.4)}%`, `${h}%`] }}
-                    transition={{ duration: 1.2 + (i % 5) * 0.2, repeat: Infinity, ease: "easeInOut" }}
-                    className="flex-1 bg-gradient-to-t from-[#FF5A1F]/50 to-[#FFA043] rounded-full"
-                  />
-                );
-              })}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* SECTION 3: FULL TRACK CARDS */}
+      {/* 3. RELEASE TIMELINE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Chronology</span>
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">Release Timeline</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {TRACKS.map((t, idx) => (
+            <div key={t.id} className="bg-[#0A1428]/70 border border-[#FF5A1F]/30 rounded-3xl p-6 space-y-4 hover:border-[#FF5A1F]/70 transition-all flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative">
+                  <TrackCover src={t.cover} title={t.title} className="w-full h-full" />
+                  <div className="absolute top-3 left-3 bg-[#050914]/85 px-3 py-1 rounded-full text-xs font-mono text-[#FFA043]">
+                    Milestone 0{idx + 1}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs font-mono text-[#FFA043]">
+                  <span>{t.genre}</span>
+                  <span>{t.date}</span>
+                </div>
+                <h3 className="font-heading text-2xl font-bold text-white">{t.title}</h3>
+                <p className="text-xs text-[#94A3B8] font-mono">
+                  Plays: {t.plays} • Duration: {t.duration}
+                </p>
+              </div>
+
+              <a
+                href={t.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-xl bg-[#050914] border border-[#FF5A1F]/40 text-white hover:bg-[#FF5A1F] hover:border-[#FF5A1F] transition-all text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+              >
+                <Radio className="w-4 h-4 text-[#FF5A1F]" />
+                <span>SoundCloud Release</span>
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. BY THE NUMBERS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8">
+          <h2 className="font-heading text-3xl font-extrabold text-white">By The Numbers</h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[
+            { label: 'Total Plays', value: ARTIST.totalPlays },
+            { label: 'Tracks', value: ARTIST.tracksCount },
+            { label: 'Total Runtime', value: ARTIST.totalRuntime },
+            { label: 'Longest', value: ARTIST.longestTrack },
+            { label: 'Shortest', value: ARTIST.shortestTrack },
+            { label: 'Average', value: ARTIST.avgTrack }
+          ].map((stat, i) => (
+            <div key={i} className="bg-[#0A1428]/80 border border-[#FF5A1F]/25 rounded-2xl p-5 text-center hover:border-[#FF5A1F]/60 transition-all">
+              <div className="font-heading text-xl sm:text-2xl font-extrabold text-white mb-1 text-[#FFA043]">
+                {stat.value}
+              </div>
+              <div className="text-[11px] uppercase font-mono tracking-wider text-[#94A3B8]">
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. FULL TRACK CARDS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
           <h2 className="font-heading text-3xl font-extrabold text-white mt-1">All Released Tracks</h2>
@@ -676,7 +867,7 @@ function MusicPage() {
         </div>
       </section>
 
-      {/* SECTION 4: COMPARISON TABLE */}
+      {/* 6. COMPARISON TABLE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h2 className="font-heading text-3xl font-extrabold text-white mt-1">Release Comparison Table</h2>
@@ -732,13 +923,13 @@ function MusicPage() {
 }
 
 // ==========================================
-// ABOUT PAGE (#/about)
+// ABOUT PAGE (#/about) — EXACT TIMELINE MILESTONES & CLEANED SOUND
 // ==========================================
 function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
   return (
     <div className="space-y-24 sm:space-y-32 pb-20">
       
-      {/* SECTION 1: ARTIST PROFILE */}
+      {/* 1. ARTIST PROFILE */}
       <section className="pt-12 sm:pt-20 pb-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-[#0A1428]/85 border border-[#FF5A1F]/35 rounded-3xl p-8 sm:p-12 glow-orange grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
@@ -766,7 +957,44 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* SECTION 2: TRACK CHAPTERS */}
+      {/* 2. TIMELINE (EXACT FACT MILESTONES ONLY) */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white">Timeline</h2>
+        </div>
+
+        <div className="space-y-4">
+          <div className="bg-[#0A1428]/70 border border-[#FF5A1F]/30 rounded-2xl p-6 font-mono text-sm text-white">
+            25 Mar 2026 — Finally — Pop — 124,752 plays — 2:51
+          </div>
+          <div className="bg-[#0A1428]/70 border border-[#FF5A1F]/30 rounded-2xl p-6 font-mono text-sm text-white">
+            3 Sep 2026 — See the fire in your eyes — Pop — 116,335 plays — 2:32
+          </div>
+          <div className="bg-[#0A1428]/70 border border-[#FF5A1F]/30 rounded-2xl p-6 font-mono text-sm text-white">
+            13 Nov 2026 — 3AM WATCH OVER ME — Dance & EDM — 103,810 plays — 2:25
+          </div>
+        </div>
+      </section>
+
+      {/* 3. THE SOUND (ONLY POP AND DANCE & EDM + 3 TRACK TITLES WITH GENRES) */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#0A1428]/80 border border-[#FF5A1F]/30 rounded-3xl p-8 sm:p-12 text-center space-y-6 glow-orange">
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white">The Sound</h2>
+          <p className="text-[#CBD5E1] text-base max-w-xl mx-auto leading-relaxed">
+            Pop and Dance & EDM.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+            {TRACKS.map(t => (
+              <div key={t.id} className="bg-[#050914] border border-[#FF5A1F]/30 rounded-xl p-4 text-left">
+                <span className="text-xs font-mono text-[#FFA043]">{t.genre}</span>
+                <h4 className="font-heading font-bold text-white text-base mt-1">{t.title}</h4>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CATALOG CHAPTERS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">Catalog Chapters</h2>
@@ -803,7 +1031,7 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* SECTION 3: FUTURE TEASER */}
+      {/* 5. FUTURE TEASER */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
         <span className="px-4 py-1.5 rounded-full bg-[#FF5A1F]/20 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
           What's Next
@@ -826,13 +1054,13 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
 }
 
 // ==========================================
-// CONNECT PAGE (#/connect)
+// CONNECT PAGE (#/connect) — 6 SECTIONS
 // ==========================================
 function ConnectPage() {
   return (
     <div className="space-y-24 sm:space-y-32 pb-20">
       
-      {/* SECTION 1: CONNECT HUB */}
+      {/* 1. CONNECT HUB */}
       <section className="pt-12 sm:pt-20 pb-8 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           
@@ -861,7 +1089,51 @@ function ConnectPage() {
         </div>
       </section>
 
-      {/* SECTION 2: DIRECT MESSAGING INFO */}
+      {/* 2. LATEST RELEASE CARD */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#0A1428]/80 border border-[#FF5A1F]/30 rounded-3xl p-8 flex flex-col md:flex-row items-center gap-8 glow-orange">
+          <div className="w-36 h-36 rounded-2xl overflow-hidden flex-shrink-0 border border-[#FF5A1F]/30 bg-black">
+            <TrackCover src={TRACKS[2].cover} title={TRACKS[2].title} className="w-full h-full opacity-90" />
+          </div>
+          <div className="space-y-2 text-center md:text-left flex-1">
+            <span className="text-xs font-mono text-[#FFA043]">Latest Release • 13 Nov 2026</span>
+            <h3 className="font-heading text-2xl font-bold text-white">{TRACKS[2].title}</h3>
+            <p className="text-sm text-[#94A3B8] font-mono">{TRACKS[2].plays} Plays • {TRACKS[2].genre} • {TRACKS[2].duration}</p>
+          </div>
+          <a
+            href={TRACKS[2].url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-3.5 rounded-xl bg-[#050914] border border-[#FF5A1F]/40 text-white hover:bg-[#FF5A1F] transition-all text-xs font-bold uppercase tracking-wider"
+          >
+            Listen
+          </a>
+        </div>
+      </section>
+
+      {/* 3. MOST PLAYED CARD */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#0A1428]/80 border border-[#FF5A1F]/30 rounded-3xl p-8 flex flex-col md:flex-row items-center gap-8 glow-orange">
+          <div className="w-36 h-36 rounded-2xl overflow-hidden flex-shrink-0 border border-[#FF5A1F]/30">
+            <TrackCover src={TRACKS[0].cover} title={TRACKS[0].title} className="w-full h-full" />
+          </div>
+          <div className="space-y-2 text-center md:text-left flex-1">
+            <span className="text-xs font-mono text-[#FFA043]">Most Played • 25 Mar 2026</span>
+            <h3 className="font-heading text-2xl font-bold text-white">{TRACKS[0].title}</h3>
+            <p className="text-sm text-[#94A3B8] font-mono">{TRACKS[0].plays} Plays • {TRACKS[0].genre} • {TRACKS[0].duration}</p>
+          </div>
+          <a
+            href={TRACKS[0].url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-3.5 rounded-xl bg-[#050914] border border-[#FF5A1F]/40 text-white hover:bg-[#FF5A1F] transition-all text-xs font-bold uppercase tracking-wider"
+          >
+            Listen
+          </a>
+        </div>
+      </section>
+
+      {/* 4. DIRECT MESSAGING INFO */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#0A1428]/60 border border-[#FF5A1F]/20 rounded-3xl p-8 sm:p-10 space-y-4 text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FF5A1F]/10 flex items-center justify-center text-[#FF5A1F]">
@@ -885,10 +1157,23 @@ function ConnectPage() {
         </div>
       </section>
 
-      {/* SECTION 3: TRACK DEEP LINKS */}
+      {/* 5. NEW MUSIC SOON TEASER */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+        <span className="px-4 py-1.5 rounded-full bg-[#FF5A1F]/20 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
+          Updates
+        </span>
+        <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          New music soon !!!!!
+        </h2>
+        <p className="text-[#94A3B8] text-sm">
+          Exclusively on SoundCloud.
+        </p>
+      </section>
+
+      {/* 6. TRACK DEEP LINKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
-          <h2 className="font-heading text-3xl font-extrabold text-white mt-1">Track Deep Links</h2>
+          <h2 className="font-heading text-3xl sm:text-8xl font-extrabold text-white mt-1">Track Deep Links</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
