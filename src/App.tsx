@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Play, 
   ExternalLink, 
@@ -7,29 +7,34 @@ import {
   Radio, 
   Heart, 
   ArrowUp, 
-  Send, 
   Clock, 
   Calendar, 
   Flame, 
-  ShieldCheck,
   MessageSquare,
   Volume2,
   X,
-  Menu
+  Menu,
+  Sparkles,
+  CheckCircle2
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-// --- VERIFIED FACTS ONLY ---
+gsap.registerPlugin(ScrollTrigger);
+
+// --- REAL FACTS ONLY ---
 const ARTIST = {
   name: "Bryan",
   location: "New Jersey, USA",
   age: 25,
   followers: "5,587",
-  following: "2",
   tracksCount: 3,
   totalPlays: "344,897",
+  totalRuntime: "7:48",
   bio: "25yrs / I love my fans !!!! / New music soon !!!!!",
   soundcloudUrl: "https://soundcloud.com/bfantamusic",
-  verified: true
+  avatarUrl: "https://i1.sndcdn.com/avatars-FjNGXddRXoEXmzeA-zdZMHQ-t500x500.jpg"
 };
 
 const TRACKS = [
@@ -41,8 +46,7 @@ const TRACKS = [
     genre: "Pop",
     duration: "2:51",
     url: "https://soundcloud.com/bfantamusic/finally",
-    cover: "https://i1.sndcdn.com/artworks-0BpCmmfcMAgP2own-qdxVCQ-t500x500.jpg",
-    coverDesc: "Night sky / Milky Way deep blue, man silhouette, red FINALLY text"
+    cover: "https://i1.sndcdn.com/artworks-0BpCmmfcMAgP2own-qdxVCQ-t500x500.jpg"
   },
   {
     id: "see-the-fire-in-your-eyes",
@@ -52,19 +56,17 @@ const TRACKS = [
     genre: "Pop",
     duration: "2:32",
     url: "https://soundcloud.com/bfantamusic/see-the-fire-in-your-eyes",
-    cover: "https://i1.sndcdn.com/artworks-cn9pRWh9cECKdYQ0-cNskDQ-t500x500.jpg",
-    coverDesc: "Fiery orange eye/sunset, orange BRYAN, green title text"
+    cover: "https://i1.sndcdn.com/artworks-cn9pRWh9cECKdYQ0-cNskDQ-t500x500.jpg"
   },
   {
-    id: "3am-watch-over-me-deleting",
-    title: "3AM WATCH OVER ME (deleting soon)",
+    id: "3am-watch-over-me",
+    title: "3AM WATCH OVER ME",
     plays: "103,810",
     date: "13 Nov 2026",
     genre: "Dance & EDM",
     duration: "2:25",
     url: "https://soundcloud.com/bfantamusic/3am-watch-over-me-deleting",
-    cover: "https://i1.sndcdn.com/artworks-hHT50IlTKcUpzBx9-BP0mHg-t500x500.jpg",
-    coverDesc: "Solid black square"
+    cover: "https://i1.sndcdn.com/artworks-hHT50IlTKcUpzBx9-BP0mHg-t500x500.jpg"
   }
 ];
 
@@ -93,22 +95,32 @@ function TrackCover({ src, title, className = "" }: { src: string; title: string
   );
 }
 
-// Soundcloud Badge Component
-function SoundCloudBadge({ className = "" }: { className?: string }) {
+// Artist Avatar Component with Fallback
+function ArtistAvatar({ src, className = "" }: { src: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className={`bg-gradient-to-br from-[#0A1428] via-[#050914] to-[#FF5A1F]/20 border border-[#FF5A1F]/40 flex flex-col items-center justify-center text-center ${className}`}>
+        <Users className="w-12 h-12 text-[#FF5A1F] mb-2" />
+        <span className="font-heading font-bold text-white">BRYAN</span>
+      </div>
+    );
+  }
+
   return (
-    <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5A1F]/10 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-semibold tracking-wider ${className}`}>
-      <ShieldCheck className="w-3.5 h-3.5 text-[#FF5A1F]" />
-      <span>SoundCloud Artist Pro Verified</span>
-    </div>
+    <img 
+      src={src} 
+      alt="Bryan" 
+      onError={() => setFailed(true)}
+      className={`object-cover ${className}`}
+    />
   );
 }
 
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<string>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [emailInput, setEmailInput] = useState('');
-  const [subscribeSuccess, setSubscribeSuccess] = useState(false);
-  const [activePlayingTrack, setActivePlayingTrack] = useState<string | null>(null);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -136,20 +148,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (emailInput.trim()) {
-      setSubscribeSuccess(true);
-      setEmailInput('');
-      setTimeout(() => setSubscribeSuccess(false), 5000);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[#050914] text-[#F1F5F9] font-sans selection:bg-[#FF5A1F] selection:text-white relative overflow-x-hidden starry-bg">
       
       {/* Ambient background glow effects */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#FF5A1F]/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#FF5A1F]/10 rounded-full blur-[120px] pointer-events-none animate-pulse-glow" />
       <div className="absolute top-[40%] right-10 w-[500px] h-[500px] bg-[#0A1428] rounded-full blur-[150px] pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-[400px] h-[400px] bg-[#FF5A1F]/5 rounded-full blur-[100px] pointer-events-none" />
 
@@ -161,9 +164,6 @@ export default function App() {
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tighter text-white hover:text-[#FFA043] transition-colors">
               BRYAN
             </h1>
-            <div className="hidden sm:block">
-              <SoundCloudBadge />
-            </div>
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
@@ -184,7 +184,10 @@ export default function App() {
               >
                 {item.label.toUpperCase()}
                 {currentRoute === item.id && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA043] rounded-full" />
+                  <motion.span 
+                    layoutId="activeNavIndicator"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#FF5A1F] to-[#FFA043] rounded-full" 
+                  />
                 )}
               </button>
             ))}
@@ -198,7 +201,7 @@ export default function App() {
               className="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white text-xs font-bold uppercase tracking-wider hover:shadow-lg hover:shadow-[#FF5A1F]/30 transition-all transform hover:-translate-y-0.5"
             >
               <Radio className="w-4 h-4" />
-              <span>SoundCloud Pro</span>
+              <span>SoundCloud</span>
             </a>
 
             <button
@@ -212,11 +215,13 @@ export default function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden absolute top-20 left-0 right-0 bg-[#050914]/95 backdrop-blur-2xl border-b border-[#0A1428] px-6 py-6 shadow-2xl">
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="md:hidden absolute top-20 left-0 right-0 bg-[#050914]/95 backdrop-blur-2xl border-b border-[#0A1428] px-6 py-6 shadow-2xl"
+          >
             <div className="flex flex-col gap-4">
-              <div className="mb-2">
-                <SoundCloudBadge />
-              </div>
               {[
                 { id: 'home', label: 'Home' },
                 { id: 'music', label: 'Music' },
@@ -245,17 +250,25 @@ export default function App() {
                 <span>Stream on SoundCloud</span>
               </a>
             </div>
-          </div>
+          </motion.div>
         )}
       </header>
 
-      {/* PAGE ROUTING */}
-      <main>
-        {currentRoute === 'home' && <HomePage navigateTo={navigateTo} handleSubscribe={handleSubscribe} emailInput={emailInput} setEmailInput={setEmailInput} subscribeSuccess={subscribeSuccess} />}
-        {currentRoute === 'music' && <MusicPage handleSubscribe={handleSubscribe} emailInput={emailInput} setEmailInput={setEmailInput} subscribeSuccess={subscribeSuccess} />}
-        {currentRoute === 'about' && <AboutPage navigateTo={navigateTo} />}
-        {currentRoute === 'connect' && <ConnectPage handleSubscribe={handleSubscribe} emailInput={emailInput} setEmailInput={setEmailInput} subscribeSuccess={subscribeSuccess} />}
-      </main>
+      {/* PAGE ROUTING WITH ANIMATIONS */}
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={currentRoute}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.35, ease: "easeInOut" }}
+        >
+          {currentRoute === 'home' && <HomePage navigateTo={navigateTo} />}
+          {currentRoute === 'music' && <MusicPage />}
+          {currentRoute === 'about' && <AboutPage navigateTo={navigateTo} />}
+          {currentRoute === 'connect' && <ConnectPage />}
+        </motion.main>
+      </AnimatePresence>
 
       {/* SHARED FOOTER */}
       <footer className="border-t border-[#0A1428] bg-[#050914] pt-16 pb-12 mt-20 relative">
@@ -265,13 +278,12 @@ export default function App() {
             <div className="md:col-span-2">
               <div className="flex items-center gap-3 mb-4">
                 <span className="font-heading text-3xl font-extrabold text-white tracking-tighter">BRYAN</span>
-                <SoundCloudBadge />
               </div>
               <p className="text-[#94A3B8] text-sm max-w-sm mb-6 leading-relaxed">
                 {ARTIST.bio}
               </p>
               <div className="text-xs text-[#64748B]">
-                {ARTIST.location} • Verified SoundCloud Artist Pro
+                {ARTIST.location}
               </div>
             </div>
 
@@ -279,14 +291,14 @@ export default function App() {
               <h4 className="font-heading font-bold text-white uppercase text-xs tracking-widest mb-4 text-[#FFA043]">Navigation</h4>
               <ul className="space-y-2.5 text-sm">
                 <li><button onClick={() => navigateTo('home')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">Home</button></li>
-                <li><button onClick={() => navigateTo('music')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">Music Catalog</button></li>
-                <li><button onClick={() => navigateTo('about')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">About Bryan</button></li>
-                <li><button onClick={() => navigateTo('connect')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">Connect & Links</button></li>
+                <li><button onClick={() => navigateTo('music')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">Music</button></li>
+                <li><button onClick={() => navigateTo('about')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">About</button></li>
+                <li><button onClick={() => navigateTo('connect')} className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">Connect</button></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-heading font-bold text-white uppercase text-xs tracking-widest mb-4 text-[#FFA043]">SoundCloud Pro</h4>
+              <h4 className="font-heading font-bold text-white uppercase text-xs tracking-widest mb-4 text-[#FFA043]">SoundCloud</h4>
               <ul className="space-y-2.5 text-sm">
                 <li>
                   <a href={ARTIST.soundcloudUrl} target="_blank" rel="noopener noreferrer" className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors inline-flex items-center gap-1.5">
@@ -294,15 +306,13 @@ export default function App() {
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </li>
-                <li>
-                  <a href={TRACKS[0].url} target="_blank" rel="noopener noreferrer" className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">Finally (124k+ plays)</a>
-                </li>
-                <li>
-                  <a href={TRACKS[1].url} target="_blank" rel="noopener noreferrer" className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">See the fire in your eyes</a>
-                </li>
-                <li>
-                  <a href={TRACKS[2].url} target="_blank" rel="noopener noreferrer" className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors">3AM Watch Over Me</a>
-                </li>
+                {TRACKS.map(t => (
+                  <li key={t.id}>
+                    <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-[#94A3B8] hover:text-[#FF5A1F] transition-colors truncate block">
+                      {t.title}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -310,13 +320,9 @@ export default function App() {
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#64748B] gap-4">
             <div>
-              © 2026 Bryan. All rights reserved. SoundCloud Artist Pro.
+              © 2026 Bryan — New Jersey, USA
             </div>
-            <div className="flex items-center gap-6">
-              <span>{ARTIST.followers} Followers</span>
-              <span>•</span>
-              <span>{ARTIST.totalPlays} Total Plays</span>
-              <span>•</span>
+            <div>
               <button 
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} 
                 className="inline-flex items-center gap-1 text-[#FFA043] hover:text-white transition-colors"
@@ -336,40 +342,76 @@ export default function App() {
 // ==========================================
 // HOME PAGE (#/home)
 // ==========================================
-function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subscribeSuccess }: { 
-  navigateTo: (r: string) => void;
-  handleSubscribe: (e: React.FormEvent) => void;
-  emailInput: string;
-  setEmailInput: (s: string) => void;
-  subscribeSuccess: boolean;
-}) {
+function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
+  const heroRef = useRef<HTMLDivElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
+  const tracksRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-element", {
+        y: 40,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.2,
+        ease: "power3.out"
+      });
+
+      if (statsRef.current) {
+        gsap.from(statsRef.current.children, {
+          scrollTrigger: {
+            trigger: statsRef.current,
+            start: "top 80%",
+          },
+          y: 30,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.15,
+          ease: "power2.out"
+        });
+      }
+
+      if (tracksRef.current) {
+        gsap.from(tracksRef.current.children, {
+          scrollTrigger: {
+            trigger: tracksRef.current,
+            start: "top 85%",
+          },
+          y: 40,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.2,
+          ease: "power3.out"
+        });
+      }
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="space-y-24 sm:space-y-32 pb-20">
+    <div ref={heroRef} className="space-y-24 sm:space-y-32 pb-20">
       
       {/* SECTION 1: HERO */}
       <section className="relative pt-12 sm:pt-20 pb-16 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl mx-auto text-center space-y-6">
             
-            <div className="flex justify-center mb-2">
-              <SoundCloudBadge />
-            </div>
-
-            <div className="inline-block">
-              <span className="px-3.5 py-1.5 rounded-full bg-[#0A1428] border border-[#FF5A1F]/30 text-[#FFA043] text-xs font-mono uppercase tracking-widest">
-                New Jersey, USA • 25 Years Old • Pop & Dance & EDM
+            <div className="inline-block hero-element">
+              <span className="px-3.5 py-1.5 rounded-full bg-[#0A1428] border border-[#FF5A1F]/30 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
+                NEW JERSEY, USA • 25 YEARS OLD • POP • DANCE & EDM
               </span>
             </div>
 
-            <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tighter text-white glow-text">
+            <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tighter text-white glow-text hero-element">
               BRYAN
             </h1>
 
-            <p className="text-lg sm:text-xl text-[#CBD5E1] max-w-2xl mx-auto font-light leading-relaxed">
+            <p className="text-lg sm:text-xl text-[#CBD5E1] max-w-2xl mx-auto font-light leading-relaxed hero-element">
               "{ARTIST.bio}"
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 hero-element">
               <a
                 href={ARTIST.soundcloudUrl}
                 target="_blank"
@@ -391,35 +433,15 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
 
           </div>
         </div>
-
-        <div className="mt-16 max-w-5xl mx-auto px-4">
-          <div className="relative rounded-3xl overflow-hidden border border-[#FF5A1F]/30 glow-orange group bg-[#0A1428]">
-            <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent z-10" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-1 h-64 sm:h-80">
-              {TRACKS.map((t) => (
-                <div key={t.id} className="relative overflow-hidden group/item">
-                  <TrackCover src={t.cover} title={t.title} className="w-full h-full transform group-hover/item:scale-110 transition-transform duration-700 opacity-80" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-90" />
-                  <div className="absolute bottom-4 left-4 right-4 z-20">
-                    <span className="text-[10px] uppercase font-mono tracking-widest text-[#FFA043]">{t.genre}</span>
-                    <h3 className="font-heading font-bold text-white text-sm sm:text-base truncate">{t.title}</h3>
-                    <span className="text-xs text-[#94A3B8]">{t.plays} plays</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* SECTION 2: STATS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+        <div ref={statsRef} className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
             { label: 'Followers', value: ARTIST.followers, icon: Users },
             { label: 'Total Plays', value: ARTIST.totalPlays, icon: Play },
-            { label: 'Released Tracks', value: String(ARTIST.tracksCount), icon: MusicIcon },
-            { label: 'Following', value: ARTIST.following, icon: Heart }
+            { label: 'Released Tracks', value: `${ARTIST.tracksCount} Tracks (${ARTIST.totalRuntime})`, icon: MusicIcon }
           ].map((stat, i) => {
             const Icon = stat.icon;
             return (
@@ -427,7 +449,7 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
                 <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-[#FF5A1F]/10 flex items-center justify-center text-[#FF5A1F] group-hover:scale-110 transition-transform">
                   <Icon className="w-5 h-5" />
                 </div>
-                <div className="font-heading text-2xl sm:text-4xl font-extrabold text-white mb-1 group-hover:text-[#FFA043] transition-colors">
+                <div className="font-heading text-2xl sm:text-3xl font-extrabold text-white mb-1 group-hover:text-[#FFA043] transition-colors">
                   {stat.value}
                 </div>
                 <div className="text-xs uppercase font-mono tracking-wider text-[#94A3B8]">
@@ -443,8 +465,8 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">SoundCloud Catalog</span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">Featured Releases</h2>
+            <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Releases</span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">Featured Music</h2>
           </div>
           <button 
             onClick={() => navigateTo('music')}
@@ -455,16 +477,19 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div ref={tracksRef} className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {TRACKS.map((track) => (
-            <div key={track.id} className="bg-[#0A1428]/80 rounded-3xl border border-[#FF5A1F]/20 overflow-hidden hover:border-[#FF5A1F]/60 transition-all flex flex-col justify-between group shadow-xl">
+            <div 
+              key={track.id}
+              className="bg-[#0A1428]/85 rounded-3xl border border-[#FF5A1F]/25 overflow-hidden hover:border-[#FF5A1F]/70 transition-all flex flex-col justify-between group shadow-xl glow-orange"
+            >
               <div>
                 <div className="relative aspect-square overflow-hidden">
-                  <TrackCover src={track.cover} title={track.title} className="w-full h-full group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute top-3 right-3 bg-[#050914]/80 backdrop-blur-md px-3 py-1 rounded-full border border-[#FF5A1F]/30 text-xs font-mono text-[#FFA043]">
+                  <TrackCover src={track.cover} title={track.title} className="w-full h-full group-hover:scale-110 transition-transform duration-700" />
+                  <div className="absolute top-3 right-3 bg-[#050914]/85 backdrop-blur-md px-3 py-1 rounded-full border border-[#FF5A1F]/30 text-xs font-mono text-[#FFA043]">
                     {track.genre}
                   </div>
-                  <div className="absolute bottom-3 left-3 bg-[#050914]/80 backdrop-blur-md px-3 py-1 rounded-full text-xs text-white font-mono flex items-center gap-1.5">
+                  <div className="absolute bottom-3 left-3 bg-[#050914]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs text-white font-mono flex items-center gap-1.5">
                     <Clock className="w-3 h-3 text-[#FF5A1F]" />
                     <span>{track.duration}</span>
                   </div>
@@ -485,10 +510,6 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
                   <h3 className="font-heading font-bold text-xl text-white group-hover:text-[#FFA043] transition-colors">
                     {track.title}
                   </h3>
-
-                  <p className="text-xs text-[#94A3B8] font-mono italic">
-                    Cover: {track.coverDesc}
-                  </p>
                 </div>
               </div>
 
@@ -497,7 +518,7 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
                   href={track.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-xl bg-[#050914] border border-[#FF5A1F]/40 text-white hover:bg-[#FF5A1F] hover:border-[#FF5A1F] transition-all text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 group/btn"
+                  className="w-full py-3.5 px-4 rounded-xl bg-[#050914] border border-[#FF5A1F]/40 text-white hover:bg-[#FF5A1F] hover:border-[#FF5A1F] transition-all text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 group/btn"
                 >
                   <Radio className="w-4 h-4 text-[#FF5A1F] group-hover/btn:text-white transition-colors" />
                   <span>Listen on SoundCloud</span>
@@ -508,97 +529,20 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
         </div>
       </section>
 
-      {/* SECTION 4: GENRE */}
+      {/* SECTION 4: GENRES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-[#0A1428] to-[#050914] border border-[#FF5A1F]/30 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-[#0A1428] to-[#050914] border border-[#FF5A1F]/30 rounded-3xl p-8 sm:p-12 relative overflow-hidden glow-orange">
           <div className="max-w-2xl relative z-10 space-y-4">
             <span className="px-3 py-1 rounded-full bg-[#FF5A1F]/15 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest">
-              Genres & Releases
+              Genres
             </span>
             <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-              Pop & Dance & EDM, late-night pop
+              Pop • Dance & EDM
             </h2>
             <div className="pt-2 flex flex-wrap gap-3">
-              {TRACKS.map(t => (
-                <div key={t.id} className="px-4 py-2.5 rounded-xl bg-[#050914] border border-[#FF5A1F]/30 text-xs font-mono text-white flex items-center gap-2">
-                  <span className="text-[#FFA043] font-bold">{t.title}</span>
-                  <span className="text-[#94A3B8]">• {t.genre} • {t.date} • {t.duration}</span>
-                </div>
-              ))}
+              <span className="px-4 py-2 rounded-xl bg-[#050914] border border-[#FF5A1F]/30 text-sm font-semibold text-white">Pop</span>
+              <span className="px-4 py-2 rounded-xl bg-[#050914] border border-[#FF5A1F]/30 text-sm font-semibold text-white">Dance & EDM</span>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: OFFICIAL CATALOG COVERS STRIP */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
-          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Visual Universe</span>
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white mt-1">Official Catalog Covers</h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {TRACKS.map((t) => (
-            <a 
-              key={t.id} 
-              href={t.url} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="group relative aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 glow-orange block"
-            >
-              <TrackCover src={t.cover} title={t.title} className="w-full h-full group-hover:scale-105 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-[#050914]/40 to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
-              <div className="absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-mono text-[#FFA043] uppercase">{t.genre}</span>
-                  <h4 className="font-heading font-bold text-white text-lg">{t.title}</h4>
-                </div>
-                <div className="w-10 h-10 rounded-full bg-[#FF5A1F] text-white flex items-center justify-center transform group-hover:scale-110 transition-transform shadow-lg shadow-[#FF5A1F]/40">
-                  <ExternalLink className="w-4 h-4" />
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 6: EMAIL CAPTURE */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-[#0A1428] to-[#050914] border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden shadow-2xl glow-orange">
-          <div className="max-w-xl mx-auto space-y-4 relative z-10">
-            <span className="px-3.5 py-1 rounded-full bg-[#FF5A1F]/20 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
-              Fan Dispatch
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              NEW MUSIC SOON !!!!!
-            </h2>
-            <p className="text-[#94A3B8] text-sm sm:text-base">
-              Sign up to be notified when new music drops on SoundCloud.
-            </p>
-
-            {subscribeSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-sm font-medium animate-fadeIn">
-                Success! You're on the list.
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 pt-2">
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Enter your email address..."
-                  className="flex-1 px-5 py-4 rounded-full bg-[#050914] border border-[#FF5A1F]/30 text-white placeholder-[#64748B] text-sm focus:outline-none focus:border-[#FF5A1F] transition-colors"
-                />
-                <button
-                  type="submit"
-                  className="px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Notify Me</span>
-                </button>
-              </form>
-            )}
           </div>
         </div>
       </section>
@@ -610,34 +554,29 @@ function HomePage({ navigateTo, handleSubscribe, emailInput, setEmailInput, subs
 // ==========================================
 // MUSIC PAGE (#/music)
 // ==========================================
-function MusicPage({ handleSubscribe, emailInput, setEmailInput, subscribeSuccess }: {
-  handleSubscribe: (e: React.FormEvent) => void;
-  emailInput: string;
-  setEmailInput: (s: string) => void;
-  subscribeSuccess: boolean;
-}) {
+function MusicPage() {
   return (
     <div className="space-y-24 sm:space-y-32 pb-20">
       
-      {/* SECTION 1: CATALOG INTRO */}
+      {/* SECTION 1: CATALOG HEADER */}
       <section className="pt-12 sm:pt-20 pb-8 text-center">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <SoundCloudBadge className="mx-auto" />
           <h1 className="font-heading text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
             Discography Catalog
           </h1>
           <p className="text-[#94A3B8] text-base sm:text-lg max-w-2xl mx-auto">
-            Total plays across catalog: <span className="text-[#FFA043] font-bold">{ARTIST.totalPlays}</span>.
+            Total plays across catalog: <span className="text-[#FFA043] font-bold">{ARTIST.totalPlays}</span> • Total runtime: <span className="text-[#FFA043] font-bold">{ARTIST.totalRuntime}</span>
           </p>
         </div>
       </section>
 
-      {/* SECTION 2: FEATURED PLAYER */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#0A1428]/90 border border-[#FF5A1F]/40 rounded-3xl p-6 sm:p-10 glow-orange">
-          <div className="flex flex-col lg:flex-row items-center gap-8">
+      {/* SECTION 2: SPOTLIGHT CARD (WAVEFORM FOOTER LABEL: "FINALLY • 2:51") */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 glow-orange space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
-            <div className="w-full lg:w-1/3 aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-2xl">
+            {/* Cover Column (~40%) */}
+            <div className="lg:col-span-5 aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-2xl">
               <TrackCover src={TRACKS[0].cover} title={TRACKS[0].title} className="w-full h-full" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-60" />
               <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
@@ -646,25 +585,30 @@ function MusicPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucces
               </div>
             </div>
 
-            <div className="w-full lg:w-2/3 space-y-6">
+            {/* Text & Facts Column (~60%) */}
+            <div className="lg:col-span-7 space-y-6">
               <div>
-                <span className="text-xs font-mono text-[#FF5A1F] uppercase tracking-widest">{TRACKS[0].plays} Plays</span>
+                <span className="text-xs font-mono text-[#FF5A1F] uppercase tracking-widest">Most Played Release</span>
                 <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">
                   {TRACKS[0].title}
                 </h2>
-                <span className="inline-block text-xs text-[#94A3B8] mt-1 font-mono">Released {TRACKS[0].date} • Genre: {TRACKS[0].genre}</span>
+                <div className="flex flex-wrap gap-4 pt-3 text-xs font-mono text-[#94A3B8]">
+                  <span className="inline-flex items-center gap-1.5"><Play className="w-3.5 h-3.5 text-[#FF5A1F]" /> {TRACKS[0].plays} Plays</span>
+                  <span>•</span>
+                  <span className="inline-flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {TRACKS[0].date}</span>
+                  <span>•</span>
+                  <span>Genre: {TRACKS[0].genre}</span>
+                  <span>•</span>
+                  <span>Duration: {TRACKS[0].duration}</span>
+                </div>
               </div>
 
-              <p className="text-xs text-[#94A3B8] font-mono italic">
-                Cover: {TRACKS[0].coverDesc}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div>
                 <a
                   href={TRACKS[0].url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all flex items-center gap-2.5"
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all"
                 >
                   <Radio className="w-4 h-4" />
                   <span>Stream on SoundCloud</span>
@@ -673,13 +617,34 @@ function MusicPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucces
             </div>
 
           </div>
+
+          {/* Full-width Pulsing Waveform Bars Row with "FINALLY • 2:51" */}
+          <div className="pt-6 border-t border-[#FF5A1F]/20">
+            <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8] mb-3">
+              <span>AUDIO FREQUENCY SPECTRUM</span>
+              <span className="text-[#FFA043]">FINALLY • 2:51</span>
+            </div>
+            <div className="flex items-center gap-1.5 h-10 w-full overflow-hidden">
+              {Array.from({ length: 48 }).map((_, i) => {
+                const heights = [30, 60, 45, 80, 100, 70, 40, 90, 55, 85, 35, 65, 95, 50];
+                const h = heights[i % heights.length];
+                return (
+                  <motion.div
+                    key={i}
+                    animate={{ height: [`${h}%`, `${Math.max(15, h * 0.4)}%`, `${h}%`] }}
+                    transition={{ duration: 1.2 + (i % 5) * 0.2, repeat: Infinity, ease: "easeInOut" }}
+                    className="flex-1 bg-gradient-to-t from-[#FF5A1F]/50 to-[#FFA043] rounded-full"
+                  />
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
       {/* SECTION 3: FULL TRACK CARDS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
-          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Complete Discography</span>
           <h2 className="font-heading text-3xl font-extrabold text-white mt-1">All Released Tracks</h2>
         </div>
 
@@ -710,10 +675,6 @@ function MusicPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucces
                 <h3 className="font-heading text-2xl font-bold text-white group-hover:text-[#FFA043] transition-colors">
                   {t.title}
                 </h3>
-
-                <p className="text-xs text-[#94A3B8] font-mono italic">
-                  Cover: {t.coverDesc}
-                </p>
               </div>
 
               <div className="flex-shrink-0 w-full md:w-auto">
@@ -735,7 +696,6 @@ function MusicPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucces
       {/* SECTION 4: COMPARISON TABLE */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Catalog Stats</span>
           <h2 className="font-heading text-3xl font-extrabold text-white mt-1">Release Comparison Table</h2>
         </div>
 
@@ -784,58 +744,6 @@ function MusicPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucces
         </div>
       </section>
 
-      {/* SECTION 5: STATS SUMMARY */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#0A1428]/60 border border-[#FF5A1F]/20 rounded-3xl p-8 text-center space-y-3">
-          <SoundCloudBadge className="mx-auto" />
-          <h3 className="font-heading text-xl font-bold text-white">Verified SoundCloud Artist Pro</h3>
-          <p className="text-sm text-[#94A3B8] font-mono">
-            {ARTIST.followers} Followers • {ARTIST.totalPlays} Total Plays • {ARTIST.tracksCount} Tracks
-          </p>
-        </div>
-      </section>
-
-      {/* SECTION 6: COMING SOON NEWSLETTER */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-[#0A1428] to-[#050914] border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden shadow-2xl glow-orange">
-          <div className="max-w-xl mx-auto space-y-4 relative z-10">
-            <span className="px-3.5 py-1 rounded-full bg-[#FF5A1F]/20 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
-              Upcoming Drops
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              NEW MUSIC SOON !!!!!
-            </h2>
-            <p className="text-[#94A3B8] text-sm sm:text-base">
-              Sign up to be notified when new music drops on SoundCloud.
-            </p>
-
-            {subscribeSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-sm font-medium animate-fadeIn">
-                Success! You're on the list.
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 pt-2">
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Enter your email address..."
-                  className="flex-1 px-5 py-4 rounded-full bg-[#050914] border border-[#FF5A1F]/30 text-white placeholder-[#64748B] text-sm focus:outline-none focus:border-[#FF5A1F] transition-colors"
-                />
-                <button
-                  type="submit"
-                  className="px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Notify Me</span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
@@ -848,74 +756,41 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
     <div className="space-y-24 sm:space-y-32 pb-20">
       
       {/* SECTION 1: ARTIST PROFILE */}
-      <section className="pt-12 sm:pt-20 pb-8 text-center">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <SoundCloudBadge className="mx-auto" />
-          <h1 className="font-heading text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
-            About Bryan
-          </h1>
-          <p className="text-[#94A3B8] text-base sm:text-lg max-w-2xl mx-auto">
-            {ARTIST.location} • {ARTIST.age} Years Old • Verified SoundCloud Artist Pro
-          </p>
-        </div>
-      </section>
-
-      {/* SECTION 2: BIO & ROOTS */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#0A1428]/80 border border-[#FF5A1F]/30 rounded-3xl p-8 sm:p-12 glow-orange space-y-6">
-          <div className="flex items-center gap-3 text-[#FF5A1F]">
-            <Flame className="w-6 h-6 animate-pulse" />
-            <span className="font-mono text-xs uppercase tracking-widest text-[#FFA043]">Verbatim Bio Quote</span>
-          </div>
-
-          <blockquote className="font-heading text-2xl sm:text-4xl font-extrabold text-white leading-tight">
-            "{ARTIST.bio}"
-          </blockquote>
-
-          <p className="text-[#CBD5E1] text-base leading-relaxed">
-            Bryan is 25, from New Jersey, USA. Verified SoundCloud Artist Pro. Pop + late-night Dance & EDM. {ARTIST.followers} followers, {ARTIST.following} following, {ARTIST.totalPlays} total plays across {ARTIST.tracksCount} tracks. SoundCloud is his only platform at <a href={ARTIST.soundcloudUrl} target="_blank" rel="noopener noreferrer" className="text-[#FFA043] underline">{ARTIST.soundcloudUrl}</a>.
-          </p>
-        </div>
-      </section>
-
-      {/* SECTION 3: THE SOUND */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-6">
-            <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Sonic Identity</span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white">
-              Pop & Late-Night Dance & EDM
-            </h2>
-            <p className="text-[#94A3B8] text-base leading-relaxed">
-              Bryan releases exclusively on SoundCloud.
-            </p>
-            <div className="flex items-center gap-4 text-xs font-mono text-[#FFA043]">
-              <span>✓ 5,587 Followers</span>
-              <span>✓ 2 Following</span>
-              <span>✓ 3 Official Releases</span>
+      <section className="pt-12 sm:pt-20 pb-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-[#0A1428]/85 border border-[#FF5A1F]/35 rounded-3xl p-8 sm:p-12 glow-orange grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+            
+            <div className="aspect-square rounded-2xl overflow-hidden border-2 border-[#FF5A1F]/50 shadow-2xl">
+              <ArtistAvatar src={ARTIST.avatarUrl} className="w-full h-full" />
             </div>
-          </div>
 
-          <div className="relative rounded-3xl overflow-hidden border border-[#FF5A1F]/30 aspect-video glow-orange bg-[#0A1428]">
-            <TrackCover src={TRACKS[1].cover} title={TRACKS[1].title} className="w-full h-full opacity-90" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-80" />
-            <div className="absolute bottom-6 left-6 right-6">
-              <span className="text-xs font-mono text-[#FFA043] uppercase">See the fire in your eyes</span>
-              <h4 className="font-heading text-white text-xl font-bold">116,335 Plays • Sep 2026</h4>
+            <div className="md:col-span-2 space-y-4 text-center md:text-left">
+              <span className="px-3 py-1 rounded-full bg-[#FF5A1F]/15 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
+                {ARTIST.location} • {ARTIST.age} Years Old
+              </span>
+              <h1 className="font-heading text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+                About Bryan
+              </h1>
+              <blockquote className="font-heading text-xl sm:text-2xl font-bold text-[#FFA043] leading-snug">
+                "{ARTIST.bio}"
+              </blockquote>
+              <p className="text-[#94A3B8] text-sm sm:text-base leading-relaxed">
+                Bryan is 25 years old, based in New Jersey, USA. Releasing Pop and Dance & EDM music exclusively on SoundCloud.
+              </p>
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* SECTION 4: TRACK CHAPTERS */}
+      {/* SECTION 2: TRACK CHAPTERS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Discography Chapters</span>
-          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">The Three Tracks</h2>
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white mt-1">Catalog Chapters</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {TRACKS.map((t, idx) => (
+          {TRACKS.map((t) => (
             <div key={t.id} className="bg-[#0A1428]/60 border border-[#FF5A1F]/20 rounded-3xl p-6 space-y-4 hover:border-[#FF5A1F]/60 transition-all flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30">
@@ -926,9 +801,6 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
                   <span>{t.date}</span>
                 </div>
                 <h3 className="font-heading text-xl font-bold text-white">{t.title}</h3>
-                <p className="text-xs text-[#94A3B8] font-mono italic">
-                  Cover: {t.coverDesc}
-                </p>
                 <p className="text-xs text-[#CBD5E1] font-mono">
                   Plays: {t.plays} • Duration: {t.duration}
                 </p>
@@ -948,33 +820,7 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* SECTION 5: FAN COMMUNITY */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-[#0A1428] to-[#050914] border border-[#FF5A1F]/30 rounded-3xl p-8 sm:p-12 text-center space-y-6">
-          <div className="w-14 h-14 mx-auto rounded-full bg-[#FF5A1F]/15 flex items-center justify-center text-[#FF5A1F]">
-            <Heart className="w-7 h-7 text-[#FF5A1F]" />
-          </div>
-          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white">
-            "{ARTIST.bio}"
-          </h2>
-          <p className="text-[#94A3B8] text-base max-w-xl mx-auto leading-relaxed">
-            Followers: <span className="text-white font-bold">{ARTIST.followers}</span>. Following: <span className="text-white font-bold">{ARTIST.following}</span>.
-          </p>
-          <div>
-            <a
-              href={ARTIST.soundcloudUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#FF5A1F] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all"
-            >
-              <Users className="w-4 h-4" />
-              <span>SoundCloud Profile ({ARTIST.followers})</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: FUTURE TEASER */}
+      {/* SECTION 3: FUTURE TEASER */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
         <span className="px-4 py-1.5 rounded-full bg-[#FF5A1F]/20 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
           What's Next
@@ -999,57 +845,24 @@ function AboutPage({ navigateTo }: { navigateTo: (r: string) => void }) {
 // ==========================================
 // CONNECT PAGE (#/connect)
 // ==========================================
-function ConnectPage({ handleSubscribe, emailInput, setEmailInput, subscribeSuccess }: {
-  handleSubscribe: (e: React.FormEvent) => void;
-  emailInput: string;
-  setEmailInput: (s: string) => void;
-  subscribeSuccess: boolean;
-}) {
+function ConnectPage() {
   return (
     <div className="space-y-24 sm:space-y-32 pb-20">
       
       {/* SECTION 1: CONNECT HUB */}
       <section className="pt-12 sm:pt-20 pb-8 text-center">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <SoundCloudBadge className="mx-auto" />
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          
+          <div className="w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-[#FF5A1F] shadow-2xl glow-orange">
+            <ArtistAvatar src={ARTIST.avatarUrl} className="w-full h-full" />
+          </div>
+
           <h1 className="font-heading text-4xl sm:text-6xl font-extrabold text-white tracking-tight">
             Connect With Bryan
           </h1>
           <p className="text-[#94A3B8] text-base sm:text-lg max-w-2xl mx-auto">
             Bryan's only platform is SoundCloud.
           </p>
-        </div>
-      </section>
-
-      {/* SECTION 2: SOUNDCLOUD PROFILE CARD */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#0A1428]/90 border border-[#FF5A1F]/40 rounded-3xl p-8 sm:p-12 glow-orange text-center space-y-6 shadow-2xl">
-          <div className="w-20 h-20 mx-auto rounded-full bg-[#FF5A1F]/20 border-2 border-[#FF5A1F] flex items-center justify-center text-[#FF5A1F] shadow-lg shadow-[#FF5A1F]/30">
-            <Radio className="w-10 h-10 text-[#FFA043]" />
-          </div>
-
-          <div className="space-y-2">
-            <div className="inline-block">
-              <SoundCloudBadge />
-            </div>
-            <h2 className="font-heading text-3xl font-extrabold text-white">bfantamusic</h2>
-            <p className="text-sm text-[#94A3B8] font-mono">{ARTIST.soundcloudUrl}</p>
-          </div>
-
-          <div className="flex justify-center gap-8 py-4 border-y border-[#FF5A1F]/20 max-w-md mx-auto text-sm font-mono">
-            <div>
-              <div className="text-white font-bold text-lg">{ARTIST.followers}</div>
-              <div className="text-[#94A3B8] text-xs">Followers</div>
-            </div>
-            <div>
-              <div className="text-white font-bold text-lg">{ARTIST.following}</div>
-              <div className="text-[#94A3B8] text-xs">Following</div>
-            </div>
-            <div>
-              <div className="text-[#FFA043] font-bold text-lg">{ARTIST.tracksCount}</div>
-              <div className="text-[#94A3B8] text-xs">Tracks</div>
-            </div>
-          </div>
 
           <div>
             <a
@@ -1058,20 +871,20 @@ function ConnectPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucc
               rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-xl shadow-[#FF5A1F]/30 hover:scale-105 transition-all"
             >
-              <ExternalLink className="w-5 h-5" />
-              <span>Visit SoundCloud Profile</span>
+              <Radio className="w-5 h-5" />
+              <span>Visit Official SoundCloud Profile</span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: DIRECT MESSAGING */}
+      {/* SECTION 2: DIRECT MESSAGING INFO */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#0A1428]/60 border border-[#FF5A1F]/20 rounded-3xl p-8 sm:p-10 space-y-4 text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FF5A1F]/10 flex items-center justify-center text-[#FF5A1F]">
             <MessageSquare className="w-6 h-6" />
           </div>
-          <h3 className="font-heading text-2xl font-bold text-white">Contact via SoundCloud Messaging</h3>
+          <h3 className="font-heading text-2xl font-bold text-white">Contacting Bryan</h3>
           <p className="text-[#94A3B8] text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
             To contact Bryan, send a message through his SoundCloud profile at https://soundcloud.com/bfantamusic.
           </p>
@@ -1089,10 +902,9 @@ function ConnectPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucc
         </div>
       </section>
 
-      {/* SECTION 4: RELEASE DEEP LINKS */}
+      {/* SECTION 3: TRACK DEEP LINKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
-          <span className="text-[#FF5A1F] font-mono text-xs uppercase tracking-widest">Direct Links</span>
           <h2 className="font-heading text-3xl font-extrabold text-white mt-1">Track Deep Links</h2>
         </div>
 
@@ -1105,7 +917,7 @@ function ConnectPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucc
                 </div>
                 <span className="text-[10px] font-mono text-[#FFA043] uppercase">{t.genre} • {t.plays} Plays</span>
                 <h3 className="font-heading font-bold text-white text-lg">{t.title}</h3>
-                <p className="text-xs text-[#94A3B8] font-mono">{t.url}</p>
+                <p className="text-xs text-[#94A3B8] font-mono truncate">{t.url}</p>
               </div>
 
               <a
@@ -1120,57 +932,6 @@ function ConnectPage({ handleSubscribe, emailInput, setEmailInput, subscribeSucc
             </div>
           ))}
         </div>
-      </section>
-
-      {/* SECTION 5: FAN DISPATCH NEWSLETTER */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-[#0A1428] to-[#050914] border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden shadow-2xl glow-orange">
-          <div className="max-w-xl mx-auto space-y-4 relative z-10">
-            <span className="px-3.5 py-1 rounded-full bg-[#FF5A1F]/20 border border-[#FF5A1F]/40 text-[#FFA043] text-xs font-mono uppercase tracking-widest inline-block">
-              Fan Dispatch
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              NEW MUSIC SOON !!!!!
-            </h2>
-            <p className="text-[#94A3B8] text-sm sm:text-base">
-              Sign up to be notified when new music drops on SoundCloud.
-            </p>
-
-            {subscribeSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-sm font-medium animate-fadeIn">
-                Success! You're on the list.
-              </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 pt-2">
-                <input
-                  type="email"
-                  required
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Enter your email address..."
-                  className="flex-1 px-5 py-4 rounded-full bg-[#050914] border border-[#FF5A1F]/30 text-white placeholder-[#64748B] text-sm focus:outline-none focus:border-[#FF5A1F] transition-colors"
-                />
-                <button
-                  type="submit"
-                  className="px-8 py-4 rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#ff7733] text-white font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#FF5A1F]/30 hover:scale-105 transition-all flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Notify Me</span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: SUMMARY */}
-      <section className="max-w-3xl mx-auto px-4 text-center space-y-4">
-        <div className="inline-block">
-          <SoundCloudBadge />
-        </div>
-        <p className="text-xs text-[#64748B]">
-          Bryan • New Jersey, USA • 25 years old • {ARTIST.followers} followers • SoundCloud Exclusive
-        </p>
       </section>
 
     </div>
