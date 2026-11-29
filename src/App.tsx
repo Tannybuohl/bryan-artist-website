@@ -340,54 +340,28 @@ export default function App() {
 }
 
 // ==========================================
-// HOME PAGE (#/home)
+// HOME PAGE (#/home) WITH VISIBLE CARDS BY DEFAULT
 // ==========================================
 function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
   const heroRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
-  const tracksRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      // Optional subtle hero entrance that does not affect opacity of stats or cards
       gsap.from(".hero-element", {
-        y: 40,
+        y: 30,
         opacity: 0,
-        duration: 0.9,
-        stagger: 0.2,
+        duration: 0.8,
+        stagger: 0.15,
         ease: "power3.out"
       });
-
-      if (statsRef.current) {
-        gsap.from(statsRef.current.children, {
-          scrollTrigger: {
-            trigger: statsRef.current,
-            start: "top 80%",
-          },
-          y: 30,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.15,
-          ease: "power2.out"
-        });
-      }
-
-      if (tracksRef.current) {
-        gsap.from(tracksRef.current.children, {
-          scrollTrigger: {
-            trigger: tracksRef.current,
-            start: "top 85%",
-          },
-          y: 40,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.2,
-          ease: "power3.out"
-        });
-      }
     }, heroRef);
 
     return () => ctx.revert();
   }, []);
+
+  const marqueePhrase = "BRYAN • POP • DANCE & EDM • NEW MUSIC SOON • NEW JERSEY, USA • 25 • ";
+  const fullMarqueeText = marqueePhrase.repeat(4);
 
   return (
     <div ref={heroRef} className="space-y-24 sm:space-y-32 pb-20">
@@ -435,9 +409,21 @@ function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* SECTION 2: STATS */}
+      {/* INFINITE CSS MARQUEE STRIP DIRECTLY BELOW HERO */}
+      <div className="marquee-container py-3 shadow-xl">
+        <div className="marquee-track">
+          <span className="font-heading text-sm sm:text-base font-extrabold tracking-widest text-[#FF5A1F] uppercase px-4">
+            {fullMarqueeText}
+          </span>
+          <span className="font-heading text-sm sm:text-base font-extrabold tracking-widest text-[#FF5A1F] uppercase px-4" aria-hidden="true">
+            {fullMarqueeText}
+          </span>
+        </div>
+      </div>
+
+      {/* SECTION 2: STATS (VISIBLE BY DEFAULT, NO GSAP FROM HIDING) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div ref={statsRef} className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
             { label: 'Followers', value: ARTIST.followers, icon: Users },
             { label: 'Total Plays', value: ARTIST.totalPlays, icon: Play },
@@ -461,7 +447,7 @@ function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
         </div>
       </section>
 
-      {/* SECTION 3: FEATURED TRACKS */}
+      {/* SECTION 3: FEATURED TRACKS (VISIBLE BY DEFAULT, NO GSAP FROM HIDING) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
@@ -477,11 +463,11 @@ function HomePage({ navigateTo }: { navigateTo: (r: string) => void }) {
           </button>
         </div>
 
-        <div ref={tracksRef} className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {TRACKS.map((track) => (
             <div 
               key={track.id}
-              className="bg-[#0A1428]/85 rounded-3xl border border-[#FF5A1F]/25 overflow-hidden hover:border-[#FF5A1F]/70 transition-all flex flex-col justify-between group shadow-xl glow-orange"
+              className="bg-[#0A1428]/85 rounded-3xl border border-[#FF5A1F]/25 overflow-hidden hover:border-[#FF5A1F]/70 transition-all flex flex-col justify-between group shadow-xl glow-orange opacity-100 transform-none"
             >
               <div>
                 <div className="relative aspect-square overflow-hidden">
@@ -570,12 +556,11 @@ function MusicPage() {
         </div>
       </section>
 
-      {/* SECTION 2: SPOTLIGHT CARD (WAVEFORM FOOTER LABEL: "FINALLY • 2:51") */}
+      {/* SECTION 2: SPOTLIGHT CARD */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#0A1428]/95 border border-[#FF5A1F]/50 rounded-3xl p-8 sm:p-12 glow-orange space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
-            {/* Cover Column (~40%) */}
             <div className="lg:col-span-5 aspect-square rounded-2xl overflow-hidden border border-[#FF5A1F]/30 relative shadow-2xl">
               <TrackCover src={TRACKS[0].cover} title={TRACKS[0].title} className="w-full h-full" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#050914] via-transparent to-transparent opacity-60" />
@@ -585,7 +570,6 @@ function MusicPage() {
               </div>
             </div>
 
-            {/* Text & Facts Column (~60%) */}
             <div className="lg:col-span-7 space-y-6">
               <div>
                 <span className="text-xs font-mono text-[#FF5A1F] uppercase tracking-widest">Most Played Release</span>
@@ -618,7 +602,6 @@ function MusicPage() {
 
           </div>
 
-          {/* Full-width Pulsing Waveform Bars Row with "FINALLY • 2:51" */}
           <div className="pt-6 border-t border-[#FF5A1F]/20">
             <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8] mb-3">
               <span>AUDIO FREQUENCY SPECTRUM</span>
